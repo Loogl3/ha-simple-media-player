@@ -47,6 +47,7 @@ esp32:
   board: esp32-s3-devkitc-1
   cpu_frequency: 240MHz
   flash_size: 16MB
+  toolchain: platformio
   framework:
     type: esp-idf
     version: recommended
@@ -109,6 +110,7 @@ sendspin:
 media_source:
   - platform: sendspin
     id: sendspin_media_source
+    sample_rate: $sample_rate
 
 i2s_audio:
   - id: i2s_out
