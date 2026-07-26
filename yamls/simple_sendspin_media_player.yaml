@@ -105,12 +105,13 @@ api:
 # =============================================================================
 sendspin:
   id: sendspin_hub
-  task_stack_in_psram: true
+  task_stack_in_psram: false
 
 media_source:
   - platform: sendspin
     id: sendspin_media_source
     sample_rate: $sample_rate
+    task_stack_in_psram: false
 
 i2s_audio:
   - id: i2s_out
@@ -135,7 +136,7 @@ speaker:
     sample_rate: $sample_rate
     bits_per_sample: 16
     buffer_duration: 100ms
-    task_stack_in_psram: true
+    task_stack_in_psram: false
 
 media_player:
   - platform: speaker_source
@@ -156,5 +157,5 @@ media_player:
 # Include addon packages
 # =============================================================================
 packages:
-  monitor_memory: !include addons/monitor_memory.yaml
+  #monitor_memory: !include addons/monitor_memory.yaml
   #deep_sleep: !include addons/deep_sleep.yaml
