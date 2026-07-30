@@ -174,14 +174,14 @@ media_player:
     task_stack_in_psram: false
     buffer_size: 256000
     volume_increment: 0.02
-    volume_initial: 0.20
-    volume_min: 0.05
-    volume_max: 0.95
+    volume_initial: 0.80
+    volume_min: 0.04
+    volume_max: 0.96
     on_announcement:
       - mixer_speaker.apply_ducking:
           id: media_spk_mixer_input
-          decibel_reduction: 20
-          duration: 0.0s
+          decibel_reduction: 40
+          duration: 0.2s
     on_state:
       if:
         condition:
