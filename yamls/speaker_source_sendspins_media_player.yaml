@@ -34,8 +34,8 @@ esphome:
     board_build.arduino.memory_type: qio_opi
     board_upload.maximum_size: 16777216
     board_upload.speed: 921600
-    build_flags: 
-      - -DBOARD_HAS_PSRAM
+  build_flags: 
+    - -DBOARD_HAS_PSRAM
 
 # According to latest ESPHome documentation, variant is recommended practice,
 # board option is added for backwards compatibility, it might be removed later
@@ -71,6 +71,11 @@ logger:
   logs:
     sensor: WARN 
 
+# Over The Air update
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
 # Wifi setup
 wifi:
   ssid: !secret wifi_ssid
@@ -79,6 +84,7 @@ wifi:
   output_power: 8.5dB
   power_save_mode: NONE
 
+# Set network performance to false if there ring buffer issue
 network:
   enable_high_performance: false
 
@@ -98,7 +104,7 @@ api:
 
 # Enable http request
 http_request:
-  buffer_size_rx: 4096
+  id: http_req
 
 # =============================================================================
 # Media player / I2S configurations
@@ -135,7 +141,7 @@ speaker:
         buffer_duration: 100ms
         timeout: never
     num_channels: 2
-    task_stack_in_psram: true
+    task_stack_in_psram: false
 
   - platform: resampler
     id: media_resampling_speaker
@@ -154,30 +160,34 @@ speaker:
 
 sendspin:
   id: sendspin_hub
-  task_stack_in_psram: true
+  task_stack_in_psram: false
 
 media_source:
   - platform: audio_http
     id: http_announcement_source
     buffer_size: 250000
-    task_stack_in_psram: true
+    task_stack_in_psram: false
   - platform: audio_http
     id: http_media_source
     buffer_size: 500000
-    task_stack_in_psram: true
+    task_stack_in_psram: false
   - platform: sendspin
     id: sendspin_media_source
+    sample_rate: $sample_rate
+    buffer_size: 250000
+    task_stack_in_psram: false
+    decode_memory: psram
 
 media_player:
   - platform: sendspin
     id: sendspin_group_media_player
   - platform: speaker_source
-    name: $friendly_name
+    name: ""
     id: external_media_player
     internal: false
     media_pipeline:
         speaker: media_resampling_speaker
-        format: MP3
+        format: FLAC
         sample_rate: $sample_rate
         num_channels: 2
         sources:
@@ -185,20 +195,20 @@ media_player:
           - sendspin_media_source
     announcement_pipeline:
         speaker: announcement_resampling_speaker
-        format: MP3
+        format: FLAC
         sample_rate: $sample_rate
         num_channels: 1
         sources:
           - http_announcement_source
     volume_increment: 0.02
-    volume_initial: 0.20
-    volume_min: 0.05
-    volume_max: 0.95
+    volume_initial: 0.80
+    volume_min: 0.04
+    volume_max: 0.96
     on_announcement:
       - mixer_speaker.apply_ducking:
           id: media_spk_mixer_input
-          decibel_reduction: 20
-          duration: 0.0s
+          decibel_reduction: 40
+          duration: 0.2s
     on_state:
       if:
         condition:
