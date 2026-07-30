@@ -34,8 +34,8 @@ esphome:
     board_build.arduino.memory_type: qio_opi
     board_upload.maximum_size: 16777216
     board_upload.speed: 921600
-    build_flags: 
-      - -DBOARD_HAS_PSRAM
+  build_flags: 
+    - -DBOARD_HAS_PSRAM
 
 # According to latest ESPHome documentation, variant is recommended practice,
 # board option is added for backwards compatibility, it might be removed later
@@ -71,6 +71,11 @@ logger:
   logs:
     sensor: WARN 
 
+# Over The Air update
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
 # Wifi setup
 wifi:
   ssid: !secret wifi_ssid
@@ -79,6 +84,7 @@ wifi:
   output_power: 8.5dB
   power_save_mode: NONE
 
+# Set network performance to false if there ring buffer issue
 network:
   enable_high_performance: false
 
@@ -99,7 +105,6 @@ api:
 # Enable http request
 http_request:
   id: http_req
-  buffer_size_rx: 4096
 
 # =============================================================================
 # Media player / I2S configurations
@@ -134,7 +139,7 @@ speaker:
       - id: announcement_spk_mixer_input
         buffer_duration: 100ms
     num_channels: 2
-    task_stack_in_psram: true
+    task_stack_in_psram: false
 
   - platform: resampler
     id: media_resampling_speaker
@@ -153,7 +158,7 @@ speaker:
 
 media_player:
   - platform: speaker
-    name: $friendly_name
+    name: ""
     id: external_media_player
     internal: false
     media_pipeline:
@@ -166,7 +171,7 @@ media_player:
         format: MP3
         sample_rate: $sample_rate
         num_channels: 1
-    task_stack_in_psram: true
+    task_stack_in_psram: false
     buffer_size: 256000
     volume_increment: 0.02
     volume_initial: 0.20
@@ -191,6 +196,6 @@ media_player:
 # =============================================================================
 # Include addon packages
 # =============================================================================
-packages:
-  monitor_memory: !include addons/monitor_memory.yaml
+#packages:
+  #monitor_memory: !include addons/monitor_memory.yaml
   # deep_sleep: !include addons/deep_sleep.yaml
