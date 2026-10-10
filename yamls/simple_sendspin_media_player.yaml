@@ -26,14 +26,6 @@ substitutions:
 esphome:
   name: $name
   friendly_name: $friendly_name
-  platformio_options: 
-    board_build.f_flash: 80000000L
-    board_build.f_cpu: 240000000L
-    board_build.flash_mode: qio
-    board_build.psram_type: opi
-    board_build.arduino.memory_type: qio_opi
-    board_upload.maximum_size: 16777216
-    board_upload.speed: 921600
   build_flags: 
     - -DBOARD_HAS_PSRAM
 
@@ -47,7 +39,6 @@ esp32:
   board: esp32-s3-devkitc1-n16r8
   cpu_frequency: 240MHz
   flash_size: 16MB
-  toolchain: platformio
   framework:
     type: esp-idf
     version: recommended
@@ -122,7 +113,6 @@ media_source:
   - platform: sendspin
     id: sendspin_media_source
     sample_rate: $sample_rate
-    buffer_size: 250000
     task_stack_in_psram: false
     decode_memory: psram
 
@@ -136,7 +126,7 @@ speaker:
     dac_type: external
     channel: stereo
     timeout: never
-    buffer_duration: 100ms
+    buffer_duration: 500ms
 
   - platform: resampler
     id: media_resampling_speaker
